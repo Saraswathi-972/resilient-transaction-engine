@@ -115,6 +115,23 @@ flowchart TB
 ```
 Current transaction state and account balances are maintained in memory.
 
+## Application Screenshots
+
+### Transaction Dashboard
+![Transaction Dashboard](docs/transaction-dashboard.png)
+
+### Submit Transaction
+![Submit Transaction](docs/submit-transaction.png)
+
+### Transaction Lookup
+![Transaction Lookup](docs/transaction-lookup.png)
+
+### Account Balance
+![Account Balance](docs/account-balance.png)
+
+### Batch Processing
+![Batch Processing](docs/batch-processing.png)
+
 ## Prerequisites
 
 - JDK 17

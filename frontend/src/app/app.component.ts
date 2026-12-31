@@ -11,7 +11,7 @@ interface BatchTransactionResult {
 }
 
 interface BatchProcessingSummary {
-  total: number;
+  totalTransactions: number;
   processed: number;
   duplicates: number;
   pending: number;
