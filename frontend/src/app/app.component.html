@@ -1,0 +1,225 @@
+<div class="container">
+  <header class="app-header">
+    <div>
+      <h1>Resilient Transaction Engine</h1>
+      <p>Transaction Management Dashboard</p>
+    </div>
+    <span class="system-status">● System Online</span>
+  </header>
+
+  <nav class="tab-navigation">
+    <button type="button" [class.active]="activeTab === 'submit'"
+            (click)="setActiveTab('submit')">
+      Submit Transaction
+    </button>
+
+    <button type="button" [class.active]="activeTab === 'lookup'"
+            (click)="setActiveTab('lookup')">
+      Transaction Lookup
+    </button>
+
+    <button type="button" [class.active]="activeTab === 'balance'"
+            (click)="setActiveTab('balance')">
+      Account Balance
+    </button>
+
+    <button type="button" [class.active]="activeTab === 'batch'"
+            (click)="setActiveTab('batch')">
+      Batch Processing
+    </button>
+  </nav>
+
+  <main>
+    <!-- Submit Transaction -->
+    <section class="card" *ngIf="activeTab === 'submit'">
+      <h2>Submit Transaction</h2>
+      <p class="section-description">Create and submit a new account transaction.</p>
+
+      <form [formGroup]="transactionForm" (ngSubmit)="submitTransaction()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Transaction ID</label>
+            <input formControlName="transactionId" placeholder="TXN-001">
+          </div>
+
+          <div class="form-group">
+            <label>Account ID</label>
+            <input formControlName="accountId" placeholder="ACC-001">
+          </div>
+
+          <div class="form-group">
+            <label>Transaction Type</label>
+            <select formControlName="transactionType">
+              <option value="CREDIT">CREDIT</option>
+              <option value="DEBIT">DEBIT</option>
+              <option value="REVERSAL">REVERSAL</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Amount</label>
+            <input type="number" formControlName="amount" placeholder="1000">
+          </div>
+
+          <div class="form-group">
+            <label>Currency</label>
+            <input formControlName="currency" placeholder="INR">
+          </div>
+
+          <div class="form-group">
+            <label>Sequence Number</label>
+            <input type="number" formControlName="sequenceNumber">
+          </div>
+
+          <div class="form-group full-width">
+            <label>Request ID</label>
+            <input formControlName="requestId" placeholder="REQ-001">
+          </div>
+        </div>
+
+        <button type="submit" [disabled]="loading">
+          {{ loading ? 'Submitting...' : 'Submit Transaction' }}
+        </button>
+
+        <p class="success" *ngIf="successMessage">{{ successMessage }}</p>
+        <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+      </form>
+    </section>
+
+    <!-- Transaction Lookup -->
+    <section class="card" *ngIf="activeTab === 'lookup'">
+      <h2>Transaction Status Lookup</h2>
+      <p class="section-description">Find transaction details using its transaction ID.</p>
+
+      <div class="form-group">
+        <label>Transaction ID</label>
+        <input [(ngModel)]="searchTransactionId" placeholder="Enter transaction ID">
+      </div>
+
+      <button type="button" (click)="searchTransaction()" [disabled]="searchLoading">
+        {{ searchLoading ? 'Searching...' : 'Search Transaction' }}
+      </button>
+
+      <p class="error" *ngIf="searchError">{{ searchError }}</p>
+
+      <div *ngIf="searchedTransaction" class="transaction-result">
+        <h3>Transaction Details</h3>
+        <div class="details-grid">
+          <p><strong>Transaction ID:</strong> {{ searchedTransaction.transactionId }}</p>
+          <p><strong>Account ID:</strong> {{ searchedTransaction.accountId }}</p>
+          <p><strong>Type:</strong> {{ searchedTransaction.transactionType }}</p>
+          <p><strong>Amount:</strong> {{ searchedTransaction.amount }} {{ searchedTransaction.currency }}</p>
+          <p><strong>Sequence:</strong> {{ searchedTransaction.sequenceNumber }}</p>
+          <p><strong>Status:</strong> {{ searchedTransaction.status }}</p>
+          <p><strong>Retry Count:</strong> {{ searchedTransaction.retryCount }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Account Balance -->
+    <section class="card" *ngIf="activeTab === 'balance'">
+      <h2>Account Balance Lookup</h2>
+      <p class="section-description">Check the current balance of an account.</p>
+
+      <div class="form-group">
+        <label>Account ID</label>
+        <input [(ngModel)]="accountId" placeholder="Enter account ID">
+      </div>
+
+      <button type="button" (click)="searchAccountBalance()" [disabled]="balanceLoading">
+        {{ balanceLoading ? 'Loading...' : 'Check Balance' }}
+      </button>
+
+      <p class="error" *ngIf="balanceError">{{ balanceError }}</p>
+
+      <div *ngIf="accountBalance !== null" class="transaction-result">
+        <h3>Available Balance</h3>
+        <h2>{{ accountBalance | number:'1.2-2' }} INR</h2>
+      </div>
+    </section>
+
+    <!-- Batch Processing - coming next -->
+
+    <section class="card" *ngIf="activeTab === 'batch'">
+      <h2>Batch Processing</h2>
+      <p class="section-description">
+        Process multiple transactions from the backend JSON file.
+      </p>
+
+      <div class="batch-info">
+        <div>
+          <strong>Source File</strong>
+          <p>transactions.json</p>
+        </div>
+        <div>
+          <strong>Processing Mode</strong>
+          <p>Synchronous Batch Processing</p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        (click)="processBatch()"
+        [disabled]="batchLoading">
+        {{ batchLoading ? 'Processing Batch...' : 'Start Batch Processing' }}
+      </button>
+
+      <p class="error" *ngIf="batchError">{{ batchError }}</p>
+
+      <div *ngIf="batchSummary" class="batch-results">
+        <h3>Batch Processing Summary</h3>
+
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span>Total</span>
+            <strong>{{ batchSummary.total }}</strong>
+          </div>
+
+          <div class="summary-item processed">
+            <span>Processed</span>
+            <strong>{{ batchSummary.processed }}</strong>
+          </div>
+
+          <div class="summary-item">
+            <span>Duplicates</span>
+            <strong>{{ batchSummary.duplicates }}</strong>
+          </div>
+
+          <div class="summary-item">
+            <span>Pending</span>
+            <strong>{{ batchSummary.pending }}</strong>
+          </div>
+
+          <div class="summary-item failed">
+            <span>Failed</span>
+            <strong>{{ batchSummary.failed }}</strong>
+          </div>
+        </div>
+
+        <h3>Transaction Results</h3>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+            <tr>
+              <th>Transaction ID</th>
+              <th>Status</th>
+              <th>Message</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr *ngFor="let result of batchSummary.results">
+              <td>{{ result.transactionId }}</td>
+              <td>
+                <span class="status-label">{{ result.status }}</span>
+              </td>
+              <td>{{ result.message }}</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>

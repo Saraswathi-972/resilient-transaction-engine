@@ -43,3 +43,6 @@ build/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Angular cache
+frontend/.angular/

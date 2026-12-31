@@ -1,117 +1,203 @@
-
 # Resilient Transaction Engine
 
-A Java 17 and Spring Boot-based transaction processing engine featuring idempotency, duplicate detection, sequence-based ordering, retry handling, and fault-tolerant background processing.
+A full-stack transaction processing application built using Java 17, Spring Boot 3.5.5, and Angular 18. It demonstrates idempotent transaction handling, duplicate detection, sequence-based ordering, retry management, concurrent processing, and JSON batch ingestion through a modern web dashboard.
 
 ## Key Features
 
-- **Asynchronous Processing:** Processes transactions in background using Spring's `@Async` and a configurable thread pool.
+### Backend
+- **Asynchronous Processing:** Processes transactions in the background using Spring `@Async` and a configurable thread pool.
 - **Idempotency:** Prevents duplicate transaction processing using transaction IDs.
 - **Duplicate Detection:** Identifies repeated requests and rejects conflicting payloads.
 - **Sequence-Based Ordering:** Ensures transactions for an account are processed in sequence order.
 - **Retry Handling:** Retries transient processing failures with a configurable retry limit.
-- **Batch Ingestion:** Reads and validates transactions from JSON files, supporting partial success.
-- **Account Balance Management:** Maintains account balances using thread-safe operations.
+- **Batch Ingestion:** Reads and validates JSON transaction files with partial success handling.
+- **Account Balance Management:** Maintains balances using thread-safe operations.
 - **Request Validation:** Validates mandatory fields, amounts, currency codes, and sequence numbers.
-- **Exception Handling:** Returns appropriate HTTP error responses for invalid and missing transactions.
+- **Exception Handling:** Provides structured HTTP error responses.
+
+### Frontend
+- **Transaction Submission:** Submit CREDIT, DEBIT, and REVERSAL transactions.
+- **Transaction Lookup:** Retrieve transaction details and processing status.
+- **Account Balance:** View account balances.
+- **Batch Processing:** Trigger JSON batch processing and view summary statistics and individual transaction results.
+- **Dashboard UI:** Responsive navigation-based interface.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Java 17 | Programming language |
-| Spring Boot 3.5.5 | Application framework |
+| Spring Boot 3.5.5 | Backend framework |
 | Spring Web | REST APIs |
 | Spring Validation | Request validation |
 | Spring Async | Background processing |
-| Maven | Build and dependency management |
+| Maven | Build management |
 | Jackson | JSON processing |
 | JUnit 5 | Unit testing |
 | Mockito | Mocking dependencies |
+| Angular 18 | Frontend framework |
+| TypeScript | Frontend development |
+| HTML5 / CSS3 | UI development |
+| RxJS | Asynchronous HTTP operations |
+| Node.js / npm | Frontend tooling |
+
+## Project Structure
+
+```text
+resilient-transaction-engine/
+│
+├── backend/
+│   ├── src/
+│   │   ├── main/
+│   │   └── test/
+│   ├── .mvn/
+│   ├── mvnw
+│   ├── mvnw.cmd
+│   └── pom.xml
+│
+├── frontend/
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── services/
+│   │   │   ├── app.component.ts
+│   │   │   ├── app.component.html
+│   │   │   └── app.component.css
+│   │   └── styles.css
+│   ├── package.json
+│   └── angular.json
+│
+├── docs/
+│   └── api-testing.md
+│
+├── .gitignore
+└── README.md
+```
 
 ## Architecture
 
 ```text
-                 Client / Postman
+                 Angular Dashboard
                         |
                         v
-               Transaction Controller
-                        |
-                        v
-                Transaction Service
+                 Spring Boot REST APIs
                         |
              +----------+----------+
-             |          |          |
-             v          v          v
-        Idempotency  Sequence   Transaction
-         Handling    Tracking    Repository*
-             |          |          |
-             +----------+----------+
+             |                     |
+             v                     v
+      Transaction API         Batch API
+             |                     |
+             v                     v
+      Transaction Service   Batch Processing
+             |                Service
+     +-------+--------+            |
+     |       |        |            v
+     v       v        v      Transaction Service
+ Idempotency Sequence Retry         |
+ Handling    Tracking Handling      |
+     |       |        |             |
+     +-------+--------+-------------+
                         |
                         v
-              Async Transaction
-                  Processor
+              Async Transaction Processor
                         |
                         v
-             Transaction Processing
-                    Service
+             Transaction Processing Service
                         |
-               +--------+--------+
-               |                 |
-               v                 v
-          Balance Store     Pending Store
+                 +------+------+
+                 |             |
+                 v             v
+            Balance Store  Pending Store
 ```
 
-*Current transaction state is maintained in memory rather than a persistent database.
+Current transaction state and account balances are maintained in memory.
 
 ## Prerequisites
 
 - JDK 17
-- Maven 3.9+
-- Postman (for API testing)
+- Node.js 22+
+- npm
+- Git
+- Postman (optional, for API testing)
 
 ## Run Locally
 
-Clone the repository:
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Saraswathi-972/resilient-transaction-engine.git
-```
 
-Navigate to the project:
-
-```bash
 cd resilient-transaction-engine
 ```
 
-Build the application:
+### 2. Start the Spring Boot backend
+
+Navigate to the backend directory:
 
 ```bash
-mvn clean install
+cd backend
 ```
 
-Run the application:
+Build and run tests:
+
+```powershell
+.\mvnw.cmd clean test
+```
+
+Start the application:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Backend URL:
+
+`http://localhost:8080`
+
+### 3. Start the Angular frontend
+
+Open a separate terminal from the project root:
 
 ```bash
-mvn spring-boot:run
+cd frontend
 ```
 
-Application URL:
+Install dependencies:
 
-```text
-http://localhost:8080
+```bash
+npm install
 ```
+
+Start Angular:
+
+```bash
+npm start
+```
+
+Frontend URL:
+
+`http://localhost:4200`
+
+The Angular application communicates with the Spring Boot backend through REST APIs. The backend CORS configuration allows the local Angular development origin.
 
 ## API Endpoints
+
+### Transaction APIs
 
 Base path: `/api/v1/transactions`
 
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/` | Submit a transaction |
-| GET | `/{transactionId}` | Retrieve transaction status |
+| GET | `/{transactionId}` | Retrieve transaction details |
 | GET | `/accounts/{accountId}/balance` | Retrieve account balance |
-| POST | `/api/v1/batch/process?fileName=transactions.json` | Process a JSON batch file |
+
+### Batch API
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/batch/process?fileName=transactions.json` | Process transactions from a JSON resource file |
+
+Batch processing returns a summary containing total, processed, duplicate, pending, and failed counts, along with individual transaction results.
 
 ## Sample Transaction Request
 
@@ -145,28 +231,41 @@ Base path: `/api/v1/transactions`
 
 ## Testing
 
-Run the automated test suite:
+### Backend automated tests
 
-```bash
-mvn clean test
+From the `backend/` directory:
+
+```powershell
+.\mvnw.cmd clean test
 ```
 
-API testing scenarios and verification details are documented here:
+### Frontend production build
 
-[API Testing Documentation](docs/api-testing.md)
+From the `frontend/` directory:
+
+```bash
+npm run build
+```
+
+### API testing
+
+API testing scenarios and verification details are documented in:
+
+`docs/api-testing.md`
 
 ## Design Considerations and Limitations
 
-- In-memory transaction storage is used for this assessment implementation. Transaction state and balances are not persisted across application restarts.
-- Concurrent data structures and per-account synchronization are used to support safe concurrent processing.
-- Batch processing provides partial success rather than failing the entire batch when an individual record is invalid.
-- Batch responses represent the initial asynchronous submission state; final transaction statuses should be checked separately.
-- Permanent transaction failures require an explicit recovery or sequence-reconciliation strategy before subsequent sequence numbers can proceed.
+- Transaction state and account balances are maintained in memory and are not persisted across application restarts.
+- Concurrent data structures and per-account synchronization support safe concurrent processing.
+- Batch processing supports partial success when individual records fail validation or processing.
+- Batch processing currently executes synchronously and returns the completed processing summary.
+- Permanent transaction failures require explicit recovery or sequence reconciliation before subsequent sequence numbers can proceed.
+- The current implementation is intended as a technical assessment project rather than a production-ready banking system.
 
 ## Future Enhancements
 
 - Persistent transaction storage using PostgreSQL.
-- Durable asynchronous processing using a message broker such as Amazon SQS or Apache Kafka.
+- Durable asynchronous processing using Amazon SQS or Apache Kafka.
 - Distributed idempotency and sequence coordination.
 - Production-grade observability, metrics, and distributed tracing.
 - Explicit failed-transaction recovery and sequence reconciliation.
