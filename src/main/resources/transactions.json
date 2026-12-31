@@ -1,0 +1,30 @@
+
+[
+  {
+    "transactionId": "BATCH-TXN-001",
+    "accountId": "ACC-BATCH-001",
+    "transactionType": "CREDIT",
+    "amount": 2000.00,
+    "currency": "INR",
+    "sequenceNumber": 1,
+    "requestId": "BATCH-REQ-001"
+  },
+  {
+    "transactionId": "BATCH-TXN-002",
+    "accountId": "ACC-BATCH-001",
+    "transactionType": "DEBIT",
+    "amount": 500.00,
+    "currency": "INR",
+    "sequenceNumber": 2,
+    "requestId": "BATCH-REQ-002"
+  },
+  {
+    "transactionId": "BATCH-TXN-003",
+    "accountId": "ACC-BATCH-002",
+    "transactionType": "CREDIT",
+    "amount": 1500.00,
+    "currency": "INR",
+    "sequenceNumber": 1,
+    "requestId": "BATCH-REQ-003"
+  }
+]
