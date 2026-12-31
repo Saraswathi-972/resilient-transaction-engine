@@ -22,6 +22,38 @@ A full-stack transaction processing application built using Java 17, Spring Boot
 - **Batch Processing:** Trigger JSON batch processing and view summary statistics and individual transaction results.
 - **Dashboard UI:** Responsive navigation-based interface.
 
+## Key Technical Highlights
+
+### 1. Idempotent Transaction Submission
+- Uses `ConcurrentHashMap.putIfAbsent()` to atomically reserve transaction IDs.
+- Prevents duplicate transactions from being processed more than once.
+- Detects conflicting requests when an existing transaction ID is submitted with a different payload.
+
+### 2. Sequence-Based Transaction Ordering
+- Tracks transaction sequence numbers independently for each account.
+- Uses per-account synchronization to preserve processing order.
+- Stores out-of-order transactions until the expected sequence becomes available.
+
+### 3. Asynchronous and Concurrent Processing
+- Uses Spring `@Async` with a configurable `ThreadPoolTaskExecutor`.
+- Supports concurrent processing across accounts.
+- Uses per-account synchronization to protect account-level transaction processing.
+
+### 4. Retry and Failure Handling
+- Implements bounded retry handling for transient processing failures.
+- Tracks retry counts and transaction processing statuses.
+- Handles permanent failures separately from retryable failures.
+
+### 5. Batch Ingestion
+- Reads JSON transaction files using Jackson.
+- Validates individual records before submission.
+- Supports partial success, allowing valid records to proceed even when other records fail validation.
+- Returns a batch summary with individual transaction results.
+
+### 6. Automated Testing
+- Uses JUnit 5 and Mockito to test service-layer behavior.
+- Covers transaction processing, duplicate detection, sequence handling, and retry scenarios.
+
 ## Technology Stack
 
 | Technology | Purpose |
