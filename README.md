@@ -75,40 +75,44 @@ resilient-transaction-engine/
 
 ## Architecture
 
-```text
-                 Angular Dashboard
-                        |
-                        v
-                 Spring Boot REST APIs
-                        |
-             +----------+----------+
-             |                     |
-             v                     v
-      Transaction API         Batch API
-             |                     |
-             v                     v
-      Transaction Service   Batch Processing
-             |                Service
-     +-------+--------+            |
-     |       |        |            v
-     v       v        v      Transaction Service
- Idempotency Sequence Retry         |
- Handling    Tracking Handling      |
-     |       |        |             |
-     +-------+--------+-------------+
-                        |
-                        v
-              Async Transaction Processor
-                        |
-                        v
-             Transaction Processing Service
-                        |
-                 +------+------+
-                 |             |
-                 v             v
-            Balance Store  Pending Store
-```
+```mermaid
+flowchart TB
+    UI["Angular 18 Dashboard"]
 
+    API["Spring Boot REST APIs"]
+
+    UI --> API
+
+    API --> TC["Transaction Controller"]
+    API --> BC["Batch Processing Controller"]
+
+    TC --> TS["Transaction Service"]
+    BC --> BS["Batch Processing Service"]
+    BS --> TS
+
+    TS --> IDEM["Idempotency Handling"]
+    TS --> SEQ["Sequence Tracking"]
+    TS --> RETRY["Retry Handling"]
+
+    IDEM --> ASYNC["Async Transaction Processor"]
+    SEQ --> ASYNC
+    RETRY --> ASYNC
+
+    ASYNC --> TPS["Transaction Processing Service"]
+
+    TPS --> BAL["Balance Store"]
+    TPS --> PENDING["Pending Transaction Store"]
+
+    classDef frontend fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef backend fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef processing fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef storage fill:#f3e8ff,stroke:#9333ea,color:#581c87
+
+    class UI frontend
+    class API,TC,BC,TS,BS backend
+    class IDEM,SEQ,RETRY,ASYNC,TPS processing
+    class BAL,PENDING storage
+```
 Current transaction state and account balances are maintained in memory.
 
 ## Prerequisites
@@ -258,7 +262,7 @@ API testing scenarios and verification details are documented in:
 - Transaction state and account balances are maintained in memory and are not persisted across application restarts.
 - Concurrent data structures and per-account synchronization support safe concurrent processing.
 - Batch processing supports partial success when individual records fail validation or processing.
-- Batch processing currently executes synchronously and returns the completed processing summary.
+- Batch submission executes synchronously and returns an initial processing summary, while individual transaction processing continues asynchronously.
 - Permanent transaction failures require explicit recovery or sequence reconciliation before subsequent sequence numbers can proceed.
 - The current implementation is intended as a technical assessment project rather than a production-ready banking system.
 
