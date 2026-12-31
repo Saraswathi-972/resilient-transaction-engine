@@ -52,7 +52,9 @@ A full-stack transaction processing application built using Java 17, Spring Boot
 
 ### 6. Automated Testing
 - Uses JUnit 5 and Mockito to test service-layer behavior.
-- Covers transaction processing, duplicate detection, sequence handling, and retry scenarios.
+- Contains 19 automated test cases across four test classes.
+- Covers duplicate detection, concurrent submissions, sequence ordering, retry handling, balance updates, and batch validation.
+- Latest execution: 19 tests passed, 0 failures, 0 errors, 0 skipped.
 
 ## Technology Stack
 
@@ -145,6 +147,7 @@ flowchart TB
     class IDEM,SEQ,RETRY,ASYNC,TPS processing
     class BAL,PENDING storage
 ```
+
 Current transaction state and account balances are maintained in memory.
 
 ## Application Screenshots
@@ -284,15 +287,33 @@ Batch processing returns a summary containing total, processed, duplicate, pendi
 
 ## Testing
 
-### Backend automated tests
+### Backend Test Execution
 
-From the `backend/` directory:
+The backend test suite contains 19 automated test cases across four test classes, covering:
 
-```powershell
-.\mvnw.cmd clean test
+- Transaction submission and idempotency
+- Duplicate and concurrent request handling
+- Sequence-based transaction processing
+- Transient failure retry and retry exhaustion
+- Credit, debit, and permanent failure scenarios
+- Batch validation and partial success
+
+Run from the project root:
+
+```bash
+cd backend
+./mvnw clean test
 ```
 
-### Frontend production build
+Latest verified result:
+
+- Tests run: 19
+- Failures: 0
+- Errors: 0
+- Skipped: 0
+- Build: SUCCESS
+
+### Frontend Production Build
 
 From the `frontend/` directory:
 
@@ -300,7 +321,7 @@ From the `frontend/` directory:
 npm run build
 ```
 
-### API testing
+### API Testing
 
 API testing scenarios and verification details are documented in:
 
@@ -322,6 +343,20 @@ API testing scenarios and verification details are documented in:
 - Distributed idempotency and sequence coordination.
 - Production-grade observability, metrics, and distributed tracing.
 - Explicit failed-transaction recovery and sequence reconciliation.
+
+
+## AI-Assisted Development
+
+AI tools were used during development to assist with:
+
+- Exploring implementation approaches and design alternatives.
+- Reviewing code structure and identifying potential edge cases.
+- Developing unit test scenarios and debugging issues.
+- Improving project documentation and API examples.
+
+AI-generated suggestions were reviewed and validated through code inspection, automated testing, application execution, and API testing.
+
+Implementation decisions, testing, and final validation were performed as part of the development process.
 
 ## License
 
